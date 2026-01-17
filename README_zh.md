@@ -124,7 +124,10 @@ kubectl label node <节点名> deviceshare.io/mode=shared
 ```bash
 helm install shared-device-group deploy/helm/shared-device-group \
   --namespace deviceshare-system \
-  --create-namespace
+  --create-namespace \
+  --set scheduler.image.repository=ghcr.io/sceneryback/deviceshare/scheduler \
+  --set controller.image.repository=ghcr.io/sceneryback/deviceshare/controller \
+  --set webhook.image.repository=ghcr.io/sceneryback/deviceshare/webhook
 ```
 
 3. **验证安装：**
