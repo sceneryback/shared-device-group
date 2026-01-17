@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.webhook.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "shared-device-group.labels" . | nindent 4 }}
+spec:
+  ports:
+    - port: 443
+      targetPort: 8443
+      protocol: TCP
+      name: https
+  selector:
+    app: {{ .Values.webhook.name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.webhook.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "shared-device-group.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.webhook.replicas | default 2 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.webhook.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.webhook.name }}
+    spec:
+      serviceAccountName: {{ .Values.webhook.name }}
+      containers:
+      - name: webhook
+        image: "{{ .Values.webhook.image.repository }}:{{ .Values.webhook.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.webhook.image.pullPolicy }}
+        args:
+          - --port=8443
+          - --tls-cert-file=/etc/webhook/certs/tls.crt
+          - --tls-key-file=/etc/webhook/certs/tls.key
+          - --v=4
+        ports:
+        - containerPort: 8443
+          name: https
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8443
+            scheme: HTTPS
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8443
+            scheme: HTTPS
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: webhook-certs
+          mountPath: /etc/webhook/certs
+          readOnly: true
+        resources:
+          {{- toYaml .Values.webhook.resources | nindent 10 }}
+      volumes:
+      - name: webhook-certs
+        secret:
+          secretName: {{ .Values.webhook.name }}-tls

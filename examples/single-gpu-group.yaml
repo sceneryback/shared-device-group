@@ -1,0 +1,36 @@
+apiVersion: deviceshare.io/v1alpha1
+kind: SharedDeviceGroup
+metadata:
+  name: single-gpu-group
+spec:
+  resources:
+    nvidia.com/gpu: 1
+  schedulingStrategy: binpack
+---
+# Example Pod 1: Basic pod using a GPU group
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gpu-workload-1
+  annotations:
+    deviceshare.io/group: single-gpu-group
+spec:
+  schedulerName: deviceshare-scheduler
+  containers:
+    - name: cuda-app
+      image: nvidia/cuda:11.8.0-base-ubuntu22.04
+      command: ["sleep", "3600"]
+---
+# Example Pod 2: Multiple pods sharing the same device group
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gpu-workload-2
+  annotations:
+    deviceshare.io/group: single-gpu-group
+spec:
+  schedulerName: deviceshare-scheduler
+  containers:
+    - name: cuda-app
+      image: nvidia/cuda:11.8.0-base-ubuntu22.04
+      command: ["sleep", "3600"]
