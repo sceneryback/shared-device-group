@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.scheduler.name }}-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "shared-device-group.labels" . | nindent 4 }}
+data:
+  scheduler-config.yaml: |
+    apiVersion: kubescheduler.config.k8s.io/v1
+    kind: KubeSchedulerConfiguration
+    leaderElection:
+      leaderElect: {{ .Values.scheduler.leaderElection.enabled }}
+      resourceName: {{ .Values.scheduler.name }}
+      resourceNamespace: {{ .Values.namespace }}
+    profiles:
+      - schedulerName: {{ .Values.scheduler.schedulerName }}
+        plugins:
+          filter:
+            enabled:
+              - name: {{ .Values.scheduler.pluginName }}
+          score:
+            enabled:
+              - name: {{ .Values.scheduler.pluginName }}
+                weight: {{ .Values.scheduler.pluginWeight }}
+          preBind:
+            enabled:
+              - name: {{ .Values.scheduler.pluginName }}
