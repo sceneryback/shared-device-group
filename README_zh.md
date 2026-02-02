@@ -4,6 +4,8 @@
 
 ## 概述
 
+![Shared Device Group Architecture](docs/resources/sdg.png)
+
 Shared Device Group 是一个 Kubernetes 调度器插件和控制器，能够让**多个 Pod 共享同一节点上的同一组 GPU 设备**。它提供了一种声明式的方式来管理需要协调访问特定 GPU 的工作负载。
 
 ## 它是什么
@@ -70,8 +72,6 @@ Shared Device Group 允许您：
    - 不适合 GPU 资源自动扩缩容
 
 ## 架构
-
-![Shared Device Group 架构](docs/resources/sdg.png)
 
 更多详细信息请参见[英文版 README](README.md#architecture)。
 

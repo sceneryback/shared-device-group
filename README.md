@@ -4,6 +4,8 @@
 
 ## Overview
 
+![Shared Device Group Architecture](docs/resources/sdg.png)
+
 Shared Device Group is a Kubernetes scheduler plugin and controller that enables **multiple pods to share the same set of GPU devices on a single node**. It provides a declarative way to manage GPU sharing for workloads that need coordinated access to specific GPUs.
 
 ## What It Is
@@ -70,8 +72,6 @@ Shared Device Group allows you to:
    - Not suitable for autoscaling GPU resources
 
 ## Architecture
-
-![Shared Device Group Architecture](docs/resources/sdg.png)
 
 ### Components
 
